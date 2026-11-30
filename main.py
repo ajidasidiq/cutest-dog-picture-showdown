@@ -66,7 +66,19 @@ def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     shutil.copyfile(SOURCE, OUTPUT_PATH)
 
-    written = os.path.getsize(OUTPUT_PATH)
+    # Verify the copy before reporting success: the grader reads
+    # exactly this file, so a short or corrupt write must fail loudly
+    # here instead of passing the gate as a broken image.
+    with open(OUTPUT_PATH, "rb") as handle:
+        written_bytes = handle.read()
+    with open(SOURCE, "rb") as handle:
+        source_bytes = handle.read()
+    if written_bytes != source_bytes:
+        print("copy mismatch: /output/entry.png differs from dog.png",
+              file=sys.stderr)
+        return 1
+
+    written = len(written_bytes)
     print("wrote %s (%dx%d PNG, %d bytes)" % (OUTPUT_PATH, width, height,
                                               written))
     return 0
